@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AEROLAB · Wind Tunnel</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="sitebar">
+  <div class="shell header-wrap">
+    <div class="brand"><img src="assets/mark.svg" width="42" height="35" alt="">AEROLAB</div>
+    <nav aria-label="Laboratory">
+      <button data-mode="tunnel" aria-current="page"><i data-i="wind"></i>Wind Tunnel</button>
+      <button data-mode="challenges"><i data-i="trophy"></i>Challenges</button>
+      <button data-mode="experiment"><i data-i="lab"></i>Experiment</button>
+    </nav>
+    <button class="guide-trigger" data-guide><i data-i="book"></i>Model guide</button>
+  </div>
+</header>
+<main class="shell">
+  <section id="challenges" class="panel" hidden aria-label="Engineering challenges">
+    <div class="challenge-navigation">
+      <div class="challenge-list"></div>
+      <div id="rounds" role="group" aria-label="Select a challenge round">
+        <span>Round</span><button>1</button><button>2</button><button>3</button>
+        <span id="solved"></span>
+      </div>
+    </div>
+    <div class="brief">
+      <div class="objective">
+        <h1 id="challenge-name"></h1>
+        <p id="goal"></p>
+        <details><summary><i data-i="bulb"></i>Show hint</summary><p id="hint"></p></details>
+      </div>
+      <div id="limits"></div>
+      <div class="scoring">
+        <div id="record"></div>
+        <button id="check" class="primary"><i data-i="check"></i>Check design</button>
+        <div id="feedback" role="status"></div>
+        <div id="round-actions" hidden>
+          <button class="text-button" id="restore">Restore best</button>
+          <button class="text-button" id="next-round"></button>
+        </div>
+      </div>
+    </div>
+    <div id="debrief" role="status" hidden></div>
+  </section>
+  <section id="bench" aria-label="Wind tunnel">
+    <div class="workspace">
+      <section class="instrument panel">
+        <div class="scene">
+          <canvas id="tunnel" role="img" aria-label="Side view of wing in schematic airflow"></canvas>
+          <div id="direct">
+            <button id="tracer" role="slider" aria-label="Select an illustrated airflow path" aria-orientation="vertical" aria-valuemin="-100" aria-valuemax="100" title="Drag vertically to select a flow path" hidden><i data-i="tilt"></i></button>
+            <button id="wind-handle" class="tag wind-tag" role="slider" aria-label="Airspeed in metres per second">
+              <span class="tag-title">Airspeed</span><span class="tag-value"></span>
+              <span class="flow-arrow" aria-hidden="true"><i data-i="right"></i></span>
+            </button>
+            <button class="tag force-tag" id="lift-tag" data-learn="F">
+              <span class="tag-title">Lift</span><span class="tag-value"></span>
+            </button>
+            <button class="tag force-tag" id="drag-tag" data-learn="D">
+              <span class="tag-title">Drag</span><span class="tag-value"></span>
+            </button>
+            <button id="wing-handle" role="slider" aria-label="Angle of attack in degrees">
+              <span id="grip" aria-hidden="true"><i data-i="tilt"></i></span>
+              <span id="tilt-hint">Drag to tilt</span>
+            </button>
+            <button id="angle-tag" class="tag" data-learn="deg"></button>
+          </div>
+          <div class="scene-head">
+            <div class="scene-title"><span id="live">Live</span><span class="view">Schematic airflow &amp; vectors</span></div>
+            <div class="scene-tools">
+              <button id="trace" class="glass" aria-label="Trace a flow path" title="Trace a flow path" aria-pressed="false"><i data-i="trace"></i><span>Trace</span></button>
+              <div class="layer-wrap">
+                <button id="layers" class="glass" aria-expanded="false" aria-controls="layer-menu"><i data-i="layers"></i><span>Layers</span><i data-i="chevron"></i></button>
+                <div id="layer-menu" class="panel" hidden>
+                  <label><input type="checkbox" checked data-layer="flow">Airflow</label>
+                  <label class="select-layer">Style<select id="flow-style">
+                    <option value="traces">Traces</option><option value="lines">Streamlines</option><option value="particles">Particles</option>
+                  </select></label>
+                  <label class="select-layer">Density<select id="flow-density">
+                    <option value="0.6">Sparse</option><option value="1" selected>Standard</option><option value="1.5">Dense</option>
+                  </select></label>
+                  <label><input type="checkbox" checked data-layer="vectors">Force vectors</label>
+                  <label><input type="checkbox" checked data-layer="angle">Angle &amp; chord</label>
+                  <label><input type="checkbox" checked data-layer="grid">Grid</label>
+                </div>
+              </div>
+              <button id="pause" class="glass square" title="Pause airflow" aria-label="Pause airflow"><i data-i="pause"></i></button>
+              <button id="expand" class="glass square" title="Expand tunnel" aria-label="Expand tunnel"><i data-i="expand"></i></button>
+            </div>
+          </div>
+          <div class="scene-foot">
+            <div class="caption"><i data-i="info"></i><span>Illustrative airflow · Analytical forces · No CFD</span></div>
+            <button class="glass" id="pin"><i data-i="pin"></i>Pin comparison</button>
+          </div>
+        </div>
+        <div class="metrics" aria-live="polite"></div>
+        <aside id="insight" aria-label="Live explanation">
+          <div class="insight-copy">
+            <div class="insight-heading"><i data-i="bulb"></i><h3 id="insight-title"></h3></div>
+            <p id="insight-body"></p>
+          </div>
+          <button id="explain" aria-haspopup="dialog">Explore<i data-i="right"></i></button>
+        </aside>
+      </section>
+      <section class="panel controls">
+        <div class="panel-head">
+          <h2><i data-i="sliders"></i>Wing controls</h2>
+          <button class="text-button" id="reset"><i data-i="reset"></i>Reset</button>
+        </div>
+        <div id="wing-picker" class="segments" role="group" aria-label="Wing configuration"></div>
+        <div id="load-mode">
+          <label><input id="hold" type="checkbox" role="switch"><span id="hold-title">Hold lift</span></label>
+          <label id="load-field" hidden><input id="target" type="number" min="0" step="1" inputmode="numeric" aria-label="Target useful force in newtons"> N</label>
+          <span id="manual-note">Manual angle</span>
+        </div>
+        <div id="parameters"></div>
+        <details id="advanced">
+          <summary>Air &amp; coefficients<span class="custom-tag" hidden>Custom</span><i data-i="chevron"></i></summary>
+          <div id="assumptions"></div>
+          <p class="muted">Custom assumptions apply only in Wind Tunnel. Reset restores the reference values.</p>
+        </details>
+        <div id="locked" hidden><i data-i="lock"></i>Reference air &amp; coefficients</div>
+      </section>
+    </div>
+    <div class="support">
+      <section class="panel breakdown">
+        <div class="panel-head">
+          <h2><i data-i="bars"></i>Drag breakdown</h2>
+          <span id="drag-total" class="mono"></span>
+        </div>
+        <div id="drag-bar"><span></span></div>
+        <div id="drag-legend"></div>
+      </section>
+      <section class="panel geometry">
+        <div class="panel-head"><h2><i data-i="plan"></i>Wing geometry</h2><span class="eyebrow">Top view</span></div>
+        <div class="plan-body">
+          <svg id="plan" viewBox="0 0 320 88" role="img" aria-label="Rectangular wing seen from above"></svg>
+          <div id="dimensions"></div>
+        </div>
+      </section>
+    </div>
+    <details class="panel math">
+      <summary><i data-i="math"></i>Show the math<i data-i="chevron"></i></summary>
+      <div id="equations"></div>
+    </details>
+  </section>
+  <section id="experiment" hidden aria-label="Experiment">
+    <section class="panel experiment-settings">
+      <div class="panel-head">
+        <h1><i data-i="lab"></i>Experiment</h1>
+        <button id="export" class="secondary"><i data-i="download"></i>Export CSV</button>
+      </div>
+      <div class="experiment-inputs">
+        <div id="study-picker" class="segments" role="group" aria-label="Experiment wing"></div>
+        <label class="select-field">Sweep
+          <select id="sweep">
+            <option value="angle">Angle by AR</option>
+            <option value="speed">Airspeed</option>
+            <option value="area">Wing area</option>
+            <option value="compare">Compare two wings</option>
+          </select>
+        </label>
+        <button id="run" class="primary"><i data-i="play"></i>Run experiment</button>
+      </div>
+      <div id="compare-inputs" hidden></div>
+      <div id="fixed"></div>
+    </section>
+    <div id="ready" class="panel" hidden><i data-i="chart"></i><h2>Ready to run</h2><p>Run the selected sweep to generate predictions for this wing.</p></div>
+    <div id="results">
+      <section class="panel plot">
+        <div class="panel-head">
+          <h2><i data-i="chart"></i><span id="plot-title"></span></h2>
+          <label class="select-field"><span>Y-axis</span>
+            <select id="metric">
+              <option value="E">Efficiency</option>
+              <option value="F">Useful force (N)</option>
+              <option value="D">Total drag (N)</option>
+              <option value="D0">Baseline drag (N)</option>
+              <option value="Di">Induced drag (N)</option>
+            </select>
+          </label>
+        </div>
+        <div id="legend"></div>
+        <div id="graph"></div>
+        <div class="plot-notes"><span id="gaps"></span><span>Markers show peak sampled efficiency.</span></div>
+      </section>
+      <section class="panel peaks">
+        <div class="panel-head"><h2><i data-i="target"></i>Efficiency peaks</h2></div>
+        <div id="peak-list"></div>
+      </section>
+      <details class="panel table-panel" open>
+        <summary><i data-i="table"></i>Results table<span id="count"></span><i data-i="chevron"></i></summary>
+        <div tabindex="0" role="region" aria-label="Model results, scroll to see all columns and samples" class="scroll-table"><table id="data"></table></div>
+      </details>
+    </div>
+  </section>
+  <footer>
+    <span>Analytical model v1.0 <b>·</b> SI units <b>·</b> Model predictions, not measurements</span>
+    <button class="text-button" data-guide><i data-i="info"></i>What this model leaves out</button>
+  </footer>
+</main>
+<dialog id="lesson" aria-labelledby="lesson-title">
+  <div class="panel-head">
+    <h2 id="lesson-title"></h2>
+    <button class="square" aria-label="Close explanation" id="lesson-dismiss"><i data-i="close"></i></button>
+  </div>
+  <article id="lesson-content"></article>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="panel-head">
+    <h2 id="guide-title"><i data-i="book"></i>Model guide</h2>
+    <button class="square" aria-label="Close model guide" id="dismiss"><i data-i="close"></i></button>
+  </div>
+  <article>
+    <p>AEROLAB predicts forces on one straight, untwisted, symmetric wing in steady, uniform, incompressible flow. Every value comes from an analytical model. No measurements are included.</p>
+    <h3>Reading the tunnel</h3>
+    <p>Drag the wing grip up to raise the leading edge. Drag the airspeed label right to increase speed. Use the arrow keys on either handle for precise changes. Choose a force label or Explore to see the reasoning and try a prediction.</p>
+    <p>Choose Trace to highlight one illustrative path. Drag the green marker up or down or tap the flow. The animation has no calibrated time or local speed scale. Layers changes the drawing style and the number of paths without changing forces.</p>
+    <p>Turn on Hold lift or Hold downforce to choose a target in newtons. The angle adjusts continuously. If it would exceed 8°, change speed, area or target. Turn the switch off to return to your manual angle.</p>
+    <p>Air moves right. Drag points downstream. Positive incidence raises the leading edge. Negative incidence gives a racing wing downforce. The section and airflow are schematic, with separate display scales for lift and drag. The top view shows true rectangular proportions.</p>
+    <p>Try doubling the default airspeed from 40 to 80 m/s. Pin a comparison first. Then try the airspeed sweep in Experiment, where one series adjusts the angle to carry 5,000 N.</p>
+    <h3>Reference conditions</h3>
+    <p>Density is 1.225 kg/m³. The zero-lift angle is 0°, and the section slope is 2π per radian. Span efficiency 0.80 and baseline drag coefficient 0.012 are uncalibrated assumptions. Challenges and experiments use these reference inputs. Challenge limits are fictional engineering exercises.</p>
+    <h3>What this model leaves out</h3>
+    <ul>
+      <li><strong>Stall and separation.</strong> The ±8° limit bounds the linear approximation. It cannot predict a stall angle.</li>
+      <li><strong>Local flow and turbulence.</strong> The moving lines illustrate airflow. There is no pressure field, wake simulation or CFD solver.</li>
+      <li><strong>Ground effect.</strong> There is no road, clearance or moving ground boundary.</li>
+      <li><strong>Whole vehicles.</strong> Camber, flaps, endplates, wheels, stability and trim are absent. These results cannot establish safe flight or a race setup.</li>
+      <li><strong>Changing conditions.</strong> Coefficients stay fixed with speed and size. Real wings can be sensitive to Reynolds number, surface condition and deformation.</li>
+    </ul>
+    <h3>Scientific references</h3>
+    <p><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/" target="_blank" rel="noopener">NASA Glenn · Lift equation</a><br>
+    <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-coefficient/" target="_blank" rel="noopener">NASA Glenn · Drag coefficient</a><br>
+    <a href="https://courses.cit.cornell.edu/mae5070/AeroBackground.pdf" target="_blank" rel="noopener">Cornell · Aerodynamic background, chapter 2</a></p>
+  </article>
+</dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
